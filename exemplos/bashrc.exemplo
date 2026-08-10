@@ -14,7 +14,15 @@
 case $- in *i*) ;; *) return ;; esac
 
 # 1) ble.sh: engine no topo (o attach fica para o final)
-[[ -r ~/.local/share/blesh/ble.sh ]] && source -- ~/.local/share/blesh/ble.sh --attach=none
+#    Dois caminhos: instalacao do usuario (make install PREFIX=~/.local) e pacote
+#    da distro (no Arch, o aur/blesh instala em /usr/share/blesh).
+for _blesh in ~/.local/share/blesh/ble.sh /usr/share/blesh/ble.sh; do
+  if [[ -r $_blesh ]]; then
+    source -- "$_blesh" --attach=none
+    break
+  fi
+done
+unset _blesh
 
 # 2) bash-completion (garante tambem em shells nao-login)
 #    Linux: pacote da distro. macOS: brew install bash-completion@2, que instala
@@ -33,6 +41,34 @@ export HISTSIZE=100000
 export HISTFILESIZE=200000
 shopt -s histappend checkwinsize
 shopt -s autocd cdspell dirspell globstar 2>/dev/null
+
+# 3.1) PROMPT_COMMAND: normalizar para STRING antes de quem o manipula como texto.
+#      Do bash 5.1 em diante ele pode ser ARRAY, e dois produtores usam isso: o
+#      /etc/bash.bashrc do Arch (titulo da janela) e o
+#      /etc/profile.d/80-systemd-osc-context.sh (systemd 257+), que ainda deixa
+#      um elemento VAZIO no indice 0 de proposito. Ja o pyenv-virtualenv e o
+#      zoxide tratam a variavel como texto: num array acertariam so' o indice 0.
+#      Juntar sem descartar vazios gera ';' inicial e, com o prefixo do pyenv,
+#      um ';;' no meio - o mesmo que quebra o eval do ble-attach.
+_prompt_command_sanitize() {
+  local _el _out=""
+  if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    for _el in "${PROMPT_COMMAND[@]}"; do
+      [[ -z ${_el//[[:space:];]/} ]] && continue
+      _out="${_out:+$_out;}$_el"
+    done
+    unset PROMPT_COMMAND
+    PROMPT_COMMAND=$_out
+  else
+    PROMPT_COMMAND="${PROMPT_COMMAND-}"
+  fi
+  while [[ $PROMPT_COMMAND == *';;'* ]]; do
+    PROMPT_COMMAND="${PROMPT_COMMAND//;;/;}"
+  done
+  PROMPT_COMMAND="${PROMPT_COMMAND#;}"
+  PROMPT_COMMAND="${PROMPT_COMMAND%;}"
+}
+_prompt_command_sanitize
 
 # 4) fzf pela integracao contrib do ble.sh (NAO use "fzf --bash" direto).
 #    O caminho dos scripts do fzf varia: /usr/share/fzf/shell, /usr/share/fzf ou
@@ -67,8 +103,8 @@ if command -v pyenv >/dev/null 2>&1; then
   # pyenv virtualenv-init faz "_pyenv_virtualenv_hook;$PROMPT_COMMAND"; com o
   # PROMPT_COMMAND vazio aqui, sobra um ';' no fim. O zoxide (mais abaixo) so'
   # apara espacos e concatena com ';', gerando ';;' - que quebra o eval do
-  # ble-attach ("erro de sintaxe proximo ao token ';;'"). Removemos o ';' solto.
-  PROMPT_COMMAND="${PROMPT_COMMAND%;}"
+  # ble-attach ("erro de sintaxe proximo ao token ';;'").
+  _prompt_command_sanitize
 fi
 
 # 7) colored man pages (via bat quando houver)
@@ -97,6 +133,8 @@ alias diff='diff --color=auto'
 # 11) zoxide - cd inteligente. Aqui usamos "j"/"ji" para deixar o "z" livre
 #     (ex.: se voce ja usa "z" para outra coisa). Troque --cmd conforme preferir.
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash --cmd j)"
+# Rede de seguranca: o zoxide tambem concatena no PROMPT_COMMAND.
+_prompt_command_sanitize
 
 # 12) Starship (detecta BLE_VERSION e integra os hooks sozinho)
 command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"

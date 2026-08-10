@@ -36,7 +36,8 @@ Ver `VALIDACAO.md` para a matriz completa.
 | Sistema | Status |
 |---|---|
 | openSUSE Tumbleweed / Slowroll | Validado (passo a passo em `docs/opensuse.md`) |
-| Outras distros Linux (Debian/Ubuntu, Fedora, Arch) | Documentado, não testado |
+| Arch / EndeavourOS | Validado (seção própria em `docs/outras-distros-linux.md`) |
+| Outras distros Linux (Debian/Ubuntu, Fedora) | Documentado, não testado |
 | macOS | Documentado, não testado |
 | Windows (WSL2 / Git Bash) | Documentado, não testado |
 
@@ -47,7 +48,9 @@ Ver `VALIDACAO.md` para a matriz completa.
 - `docs/startup-e-pyenv.md` - a cadeia de inicialização do bash e o pyenv
 - `docs/fzf-e-blesh.md` - integração fzf + ble.sh e o conflito de C-r com o atuin
 - `docs/paridade-oh-my-zsh.md` - mapeamento dos plugins do oh-my-zsh
-- `docs/outras-distros-linux.md`, `docs/macos.md`, `docs/windows.md`
+- `docs/outras-distros-linux.md` - Debian/Ubuntu, Fedora e o guia validado de Arch
+  (inclui o `PROMPT_COMMAND` array do systemd 257+)
+- `docs/macos.md`, `docs/windows.md`
 - `docs/troubleshooting.md`
 - `exemplos/` - dotfiles de referência (anonimizados)
 - `scripts/` - `backup-dotfiles.sh`, `instalar-blesh.sh`
