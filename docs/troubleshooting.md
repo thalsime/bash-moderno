@@ -120,6 +120,41 @@ os hooks `preexec` e `precmd`.
 um mecanismo de hook nativo compatível com o atuin e o Starship. Remova qualquer linha
 que carregue `bash-preexec.sh` do seu `.bashrc`.
 
+## (h) Histórico do C-r / seta-cima incompleto ou "por sessão"
+
+**Sintoma**: o `C-r` e a seta-cima não encontram comandos que comprovadamente já
+foram usados; o histórico parece limitado à sessão atual ou aos últimos dias.
+
+**Causa mais comum**: o atuin guarda o histórico em banco SQLite próprio
+(`~/.local/share/atuin/history.db`) e não lê o `.bash_history` nem o
+`.zsh_history`. Em máquina recém-configurada, o banco nasce vazio: tudo que foi
+digitado ANTES de o atuin entrar no `.bashrc` fica invisível para a busca.
+
+**Solução**: importar o histórico legado (operação única por máquina):
+
+```bash
+atuin import bash
+HISTFILE=~/.zsh_history atuin import zsh   # se houver historico zsh
+# conferir: total de comandos no banco
+atuin history list --print0 | tr '\0' '\n' | wc -l
+```
+
+**Causa secundária**: dentro da TUI, apertar `C-r` de novo roda o filtro
+(global -> host -> session -> directory) - quem vem do readline aperta `C-r`
+repetido esperando "próximo resultado" e cai sem querer no filtro de sessão. O
+modo ativo aparece no rodapé da TUI; o efeito só vale naquela busca. Para
+navegar resultados, use as setas. Deixar o default explícito no
+`~/.config/atuin/config.toml` garante que toda busca abra em global:
+
+```toml
+filter_mode = "global"
+filter_mode_shell_up_key_binding = "global"
+```
+
+**Limitação que permanece**: o banco é por máquina. Histórico unificado entre
+máquinas exige o `atuin sync` (conta no api.atuin.sh com criptografia ponta a
+ponta, ou servidor auto-hospedado).
+
 ## Como diagnosticar problemas gerais
 
 Verifique se o ble.sh está ativo:

@@ -44,10 +44,34 @@ os atalhos sem conflito. Resulta em: `C-t` (colar caminho de arquivo), `C-r`
 ## atuin - histórico melhor
 
 Guarda o histórico em um banco SQLite, com busca rica e sincronização opcional
-(criptografada) entre máquinas. Assume o `C-r`. Com o ble.sh, registra os hooks
-corretamente; sem ele, depende do bash-preexec (que tem limitações). Como o
-`C-r` também é reivindicado pelo fzf, há uma ordem de carga a respeitar - ver
-`fzf-e-blesh.md`.
+(criptografada) entre máquinas. Assume o `C-r` e a seta-cima. Com o ble.sh,
+registra os hooks corretamente; sem ele, depende do bash-preexec (que tem
+limitações). Como o `C-r` também é reivindicado pelo fzf, há uma ordem de carga
+a respeitar - ver `fzf-e-blesh.md`.
+
+**Pós-instalação obrigatória em cada máquina** - o atuin usa banco próprio
+(`~/.local/share/atuin/history.db`) e NÃO lê o `.bash_history`/`.zsh_history`:
+ele só conhece o que foi digitado depois de entrar no `.bashrc`. Sem os passos
+abaixo, o `C-r` e a seta-cima parecem "ceifados" (só mostram o histórico
+recente). Uma vez por máquina, logo após instalar o perfil:
+
+```bash
+# 1) Importar o historico legado (uma vez por arquivo)
+atuin import bash
+HISTFILE=~/.zsh_history atuin import zsh   # se houver historico zsh
+
+# 2) Tornar explicito o filtro global em ~/.config/atuin/config.toml
+#    (ja e o default, mas documenta a intencao e blinda contra mudanca
+#    de default em versao futura)
+filter_mode = "global"
+filter_mode_shell_up_key_binding = "global"
+```
+
+Detalhe de uso: dentro da TUI do atuin, apertar `C-r` de novo RODA o filtro
+(global -> host -> session -> directory) - hábito herdado do readline ("próximo
+resultado") que sem querer estreita a busca. O modo ativo aparece no rodapé; o
+efeito é temporário, a próxima busca reabre em global. Ver também a entrada (h)
+do `troubleshooting.md`.
 
 ## zoxide - cd inteligente
 
